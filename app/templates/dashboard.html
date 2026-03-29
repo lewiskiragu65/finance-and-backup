@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- Top Bar -->
+    <div class="topbar">
+        <h2>Welcome, {{ username }}</h2>
+        <a class="logout" href="/login">Logout</a>
+    </div>
+
+
+    <!-- Cards (Admin Only) -->
+    {% if role == 'admin' %}
+    <div class="cards">
+
+        <div class="card income">
+            <h3>Total Income</h3>
+            <p>KSh {{ total_income }}</p>
+        </div>
+
+        <div class="card expense">
+            <h3>Total Expenses</h3>
+            <p>KSh {{ total_expenses }}</p>
+        </div>
+
+        <div class="card balance">
+            <h3>Balance</h3>
+            <p>KSh {{ balance }}</p>
+        </div>
+
+    </div>
+    {% endif %}
+
+
+    <!-- Add Transaction -->
+    <div class="panel">
+
+        <h3>Add Transaction</h3>
+
+        <form action="/add-transaction" method="post">
+
+            <input type="hidden" name="username" value="{{ username }}">
+
+            <input type="text" name="description" placeholder="Description" required>
+
+            <input type="number" name="amount" placeholder="Amount (KSh)" required>
+
+            {% if role == 'admin' %}
+
+            <!-- Admin can choose -->
+            <select name="ttype" required>
+                <option value="income">Income</option>
+                <option value="expense">Expense</option>
+            </select>
+
+            {% else %}
+
+            <!-- User transactions are automatically "purchased" -->
+            <input type="hidden" name="ttype" value="purchased">
+            <p style="font-size:12px;color:gray;">
+                This will be recorded as a purchase.
+            </p>
+
+            {% endif %}
+
+            <button type="submit">Add Transaction</button>
+
+        </form>
+
+    </div>
+
+
+
+    <!-- Transactions Table -->
+    <div class="panel">
+
+        <h3>Transactions</h3>
+
+        <table>
+
+            <tr>
+                <th>User</th>
+                <th>Description</th>
+                <th>Amount</th>
+                <th>Type</th>
+                <th>Date</th>
+            </tr>
+
+            {% for t in transactions %}
+
+            <tr>
+                <td>{{ t.user }}</td>
+                <td>{{ t.description }}</td>
+                <td>KSh {{ t.amount }}</td>
+                <td>{{ t.type }}</td>
+                <td>{{ t.date }}</td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+
+
+    <!-- Profit Graph (ADMIN ONLY) -->
+    {% if role == 'admin' %}
+
+    <div class="panel">
+
+        <h3>Yearly Profit Graph</h3>
+
+        <canvas id="profitChart"></canvas>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+
+{% if role == 'admin' %}
+<script>
+
+const ctx = document.getElementById('profitChart');
+
+new Chart(ctx, {
+
+    type: 'line',
+
+    data: {
+
+        labels: [
+            'Jan','Feb','Mar','Apr','May','Jun',
+            'Jul','Aug','Sep','Oct','Nov','Dec'
+        ],
+
+        datasets: [
+
+        {
+            label: 'Profit (KSh)',
+
+            data: [
+                2000,3000,4000,3500,5000,7000,
+                8000,7500,9000,10000,12000,14000
+            ],
+
+            borderColor: '#00c896',
+            backgroundColor: 'rgba(0,200,150,0.2)',
+            fill: true,
+            tension: 0.4
+        }
+
+        ]
+
+    },
+
+    options:{
+        responsive:true
+    }
+
+});
+
+</script>
+{% endif %}
+
+</body>
+</html>
